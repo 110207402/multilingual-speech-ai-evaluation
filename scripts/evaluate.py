@@ -12,10 +12,12 @@ from speech_eval import character_error_rate, pii_scores, role_accuracy
 
 def evaluate(path: Path) -> dict[str, float]:
     records = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+    if not records:
+        raise ValueError("No predictions to evaluate")
     mean_cer = sum(character_error_rate(row["reference"], row["hypothesis"]) for row in records) / len(records)
     pii = pii_scores(
-        (item for row in records for item in row["reference_pii"]),
-        (item for row in records for item in row["predicted_pii"]),
+        ((index, item) for index, row in enumerate(records) for item in row["reference_pii"]),
+        ((index, item) for index, row in enumerate(records) for item in row["predicted_pii"]),
     )
     roles = role_accuracy(
         [row["reference_role"] for row in records],

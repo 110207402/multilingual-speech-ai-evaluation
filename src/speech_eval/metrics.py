@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Hashable, Iterable, Sequence
+from typing import TypeVar
+
+
+Entity = TypeVar("Entity", bound=Hashable)
 
 
 def _levenshtein(reference: Sequence[str], hypothesis: Sequence[str]) -> int:
@@ -19,17 +23,21 @@ def _levenshtein(reference: Sequence[str], hypothesis: Sequence[str]) -> int:
     return previous[-1]
 
 
-def character_error_rate(reference: str, hypothesis: str) -> float:
-    """Calculate CER after removing whitespace from both strings."""
+def character_error_counts(reference: str, hypothesis: str) -> tuple[int, int]:
+    """Return character edits and reference length; ignore whitespace, retain punctuation."""
     ref_chars = list("".join(reference.split()))
     hyp_chars = list("".join(hypothesis.split()))
-    if not ref_chars:
-        return 0.0 if not hyp_chars else 1.0
-    return _levenshtein(ref_chars, hyp_chars) / len(ref_chars)
+    return _levenshtein(ref_chars, hyp_chars), len(ref_chars)
 
 
-def pii_scores(reference: Iterable[str], prediction: Iterable[str]) -> dict[str, float]:
-    """Calculate exact-match PII precision, recall, and F1."""
+def character_error_rate(reference: str, hypothesis: str) -> float:
+    """Calculate CER after removing whitespace from both strings."""
+    edits, length = character_error_counts(reference, hypothesis)
+    return edits / length if length else float(bool(edits))
+
+
+def pii_scores(reference: Iterable[Entity], prediction: Iterable[Entity]) -> dict[str, float]:
+    """Score distinct exact-match entities. Include the row ID when pooling across records."""
     ref = set(reference)
     pred = set(prediction)
     true_positive = len(ref & pred)

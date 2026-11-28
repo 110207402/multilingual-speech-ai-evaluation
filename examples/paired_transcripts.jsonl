@@ -1,0 +1,4 @@
+{"id":"library","language":"zh-TW","reference":"圖書館今天不開門","hypotheses":{"clean":"圖書館今天不開門","background speech":"圖書館今天不開門","echo":"圖書館今天開門"}}
+{"id":"umbrella","language":"zh-TW","reference":"請把雨傘放在門口","hypotheses":{"clean":"請把雨傘放在門口","background speech":"請把雨傘放在門後","echo":"請請把雨傘放在門口"}}
+{"id":"home","language":"nan-TW","reference":"我欲轉去厝裡","hypotheses":{"clean":"我欲轉去厝裡","background speech":"我欲轉去厝裡","echo":"我欲欲轉去厝裡"}}
+{"id":"rain","language":"nan-TW","reference":"今仔日有落雨","hypotheses":{"clean":"今仔日有落雨","background speech":"今仔日無落雨","echo":"今仔日有落雨"}}
